@@ -12,3 +12,12 @@ python3 -m http.server
 ```
 
 Then open http://localhost:8000.
+
+## Running the tests
+
+The game rules have tests that use Node's built-in test runner, so there is nothing to install
+besides [Node.js](https://nodejs.org):
+
+```
+node --test
+```
