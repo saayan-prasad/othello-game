@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BLACK, WHITE, createGame } from '../src/game.js';
+import { BLACK, WHITE, createGame, flipsFor } from '../src/game.js';
+
+// Builds a game from 8 strings, one per row: B = black, W = white, . = empty.
+function gameFrom(rows, turn = BLACK) {
+  const board = rows.map((row) => [...row].map((ch) => (ch === 'B' ? BLACK : ch === 'W' ? WHITE : null)));
+  return { ...createGame(), board, turn };
+}
 
 test('a new game has four discs in the middle and black to move', () => {
   const game = createGame();
@@ -10,4 +16,48 @@ test('a new game has four discs in the middle and black to move', () => {
   assert.equal(game.board[4][4], WHITE);
   assert.equal(game.board.flat().filter((square) => square !== null).length, 4);
   assert.equal(game.turn, BLACK);
+});
+
+test('an opening move flips the disc it surrounds', () => {
+  assert.deepEqual(flipsFor(createGame(), 2, 3), [[3, 3]]);
+});
+
+test('occupied squares and squares that flip nothing are not legal', () => {
+  const game = createGame();
+  assert.deepEqual(flipsFor(game, 3, 3), []);
+  assert.deepEqual(flipsFor(game, 0, 0), []);
+});
+
+test('a move flips in all eight directions at once', () => {
+  const game = gameFrom([
+    'B..B..B.',
+    '.W.W.W..',
+    '..WWW...',
+    'BWW.WWB.',
+    '..WWW...',
+    '.W.W.W..',
+    'B..B..B.',
+    '........',
+  ]);
+  assert.equal(flipsFor(game, 3, 3).length, 16);
+});
+
+test('a run of opponent discs that is not closed off does not flip', () => {
+  const game = gameFrom([
+    '.WW.....',
+    '.WWWWWWW',
+    '........',
+    '........',
+    '........',
+    '........',
+    '........',
+    '........',
+  ]);
+  assert.deepEqual(flipsFor(game, 0, 0), []);
+  assert.deepEqual(flipsFor(game, 1, 0), []);
+});
+
+test('white flips black discs on white\'s turn', () => {
+  const game = { ...createGame(), turn: WHITE };
+  assert.deepEqual(flipsFor(game, 2, 4), [[3, 4]]);
 });
