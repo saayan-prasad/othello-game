@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BLACK, WHITE, createGame, flipsFor } from '../src/game.js';
+import { BLACK, WHITE, createGame, flipsFor, play } from '../src/game.js';
 
 // Builds a game from 8 strings, one per row: B = black, W = white, . = empty.
 function gameFrom(rows, turn = BLACK) {
@@ -60,4 +60,23 @@ test('a run of opponent discs that is not closed off does not flip', () => {
 test('white flips black discs on white\'s turn', () => {
   const game = { ...createGame(), turn: WHITE };
   assert.deepEqual(flipsFor(game, 2, 4), [[3, 4]]);
+});
+
+test('playing a move places a disc, flips, and passes the turn', () => {
+  const game = play(createGame(), 2, 3);
+  assert.equal(game.board[2][3], BLACK);
+  assert.equal(game.board[3][3], BLACK);
+  assert.equal(game.turn, WHITE);
+});
+
+test('playing a move leaves the original game unchanged', () => {
+  const before = createGame();
+  play(before, 2, 3);
+  assert.equal(before.board[2][3], null);
+  assert.equal(before.board[3][3], WHITE);
+  assert.equal(before.turn, BLACK);
+});
+
+test('an illegal move is rejected', () => {
+  assert.throws(() => play(createGame(), 0, 0), /Illegal move at a1/);
 });

@@ -30,6 +30,11 @@ function onBoard(row, col) {
   return row >= 0 && row < SIZE && col >= 0 && col < SIZE;
 }
 
+// Squares are named like on a real board: columns a-h, rows 1-8 from the top.
+export function squareName(row, col) {
+  return String.fromCharCode(97 + col) + (row + 1);
+}
+
 // The discs the player to move would flip by playing at (row, col), as [row, col] pairs.
 // An empty list means the move is not legal.
 export function flipsFor(game, row, col) {
@@ -50,4 +55,16 @@ export function flipsFor(game, row, col) {
     if (line.length > 0 && onBoard(r, c) && board[r][c] === turn) flips.push(...line);
   }
   return flips;
+}
+
+// Plays a move for the player whose turn it is and returns the new game.
+export function play(game, row, col) {
+  const flips = flipsFor(game, row, col);
+  if (flips.length === 0) throw new Error(`Illegal move at ${squareName(row, col)}`);
+
+  const board = game.board.map((line) => line.slice());
+  board[row][col] = game.turn;
+  for (const [r, c] of flips) board[r][c] = game.turn;
+
+  return { ...game, board, turn: opponent(game.turn) };
 }
