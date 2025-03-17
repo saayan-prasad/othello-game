@@ -84,3 +84,27 @@ test('an illegal move is rejected', () => {
 test('black has four legal opening moves', () => {
   assert.deepEqual(legalMoves(createGame()), [[2, 3], [3, 2], [4, 5], [5, 4]]);
 });
+
+// Black plays d1 (row 0, col 3) and captures white's top-row discs. White's only
+// remaining disc is stuck in the corner, so white must pass, while black can still
+// play f8 (row 7, col 5).
+const WHITE_MUST_PASS = gameFrom([
+  'BWW.....',
+  '........',
+  '........',
+  '........',
+  '........',
+  '........',
+  '........',
+  '......WB',
+]);
+
+test('a player with no legal move passes and the other player goes again', () => {
+  const game = play(WHITE_MUST_PASS, 0, 3);
+  assert.equal(game.turn, BLACK);
+  assert.equal(game.passed, WHITE);
+});
+
+test('a normal move is not a pass', () => {
+  assert.equal(play(createGame(), 2, 3).passed, null);
+});
