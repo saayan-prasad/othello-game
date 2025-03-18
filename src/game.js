@@ -57,6 +57,17 @@ export function flipsFor(game, row, col) {
   return flips;
 }
 
+// Every square the player to move can play, as [row, col] pairs.
+export function legalMoves(game) {
+  const moves = [];
+  for (let row = 0; row < SIZE; row++) {
+    for (let col = 0; col < SIZE; col++) {
+      if (flipsFor(game, row, col).length > 0) moves.push([row, col]);
+    }
+  }
+  return moves;
+}
+
 // Plays a move for the player whose turn it is and returns the new game.
 export function play(game, row, col) {
   const flips = flipsFor(game, row, col);

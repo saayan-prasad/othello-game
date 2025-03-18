@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BLACK, WHITE, createGame, flipsFor, play } from '../src/game.js';
+import { BLACK, WHITE, createGame, flipsFor, legalMoves, play } from '../src/game.js';
 
 // Builds a game from 8 strings, one per row: B = black, W = white, . = empty.
 function gameFrom(rows, turn = BLACK) {
@@ -79,4 +79,8 @@ test('playing a move leaves the original game unchanged', () => {
 
 test('an illegal move is rejected', () => {
   assert.throws(() => play(createGame(), 0, 0), /Illegal move at a1/);
+});
+
+test('black has four legal opening moves', () => {
+  assert.deepEqual(legalMoves(createGame()), [[2, 3], [3, 2], [4, 5], [5, 4]]);
 });
