@@ -18,13 +18,14 @@ export function opponent(player) {
 //   board:  8 rows of 8 squares, each BLACK, WHITE or null (empty)
 //   turn:   the player to move
 //   passed: the player who just had to pass, or null
+//   over:   true once neither player can move
 export function createGame() {
   const board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
   board[3][3] = WHITE;
   board[3][4] = BLACK;
   board[4][3] = BLACK;
   board[4][4] = WHITE;
-  return { board, turn: BLACK, passed: null };
+  return { board, turn: BLACK, passed: null, over: false };
 }
 
 function onBoard(row, col) {
@@ -71,6 +72,7 @@ export function legalMoves(game) {
 
 // Plays a move for the player whose turn it is and returns the new game.
 export function play(game, row, col) {
+  if (game.over) throw new Error('The game is over');
   const flips = flipsFor(game, row, col);
   if (flips.length === 0) throw new Error(`Illegal move at ${squareName(row, col)}`);
 
@@ -81,8 +83,28 @@ export function play(game, row, col) {
   const next = { ...game, board, turn: opponent(game.turn), passed: null };
   if (legalMoves(next).length > 0) return next;
 
-  // The opponent has no legal move, so they pass and the same player goes again.
+  // The opponent has no legal move, so they pass and the same player goes again,
+  // unless neither player can move, which ends the game.
   const again = { ...next, turn: game.turn };
   if (legalMoves(again).length > 0) return { ...again, passed: next.turn };
-  return next;
+  return { ...next, over: true };
+}
+
+export function score(game) {
+  let black = 0;
+  let white = 0;
+  for (const line of game.board) {
+    for (const square of line) {
+      if (square === BLACK) black++;
+      else if (square === WHITE) white++;
+    }
+  }
+  return { black, white };
+}
+
+// The player with more discs, or null for a draw.
+export function winner(game) {
+  const { black, white } = score(game);
+  if (black === white) return null;
+  return black > white ? BLACK : WHITE;
 }

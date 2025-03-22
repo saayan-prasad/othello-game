@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BLACK, WHITE, createGame, flipsFor, legalMoves, play } from '../src/game.js';
+import { BLACK, WHITE, createGame, flipsFor, legalMoves, play, score, winner } from '../src/game.js';
 
 // Builds a game from 8 strings, one per row: B = black, W = white, . = empty.
 function gameFrom(rows, turn = BLACK) {
@@ -107,4 +107,30 @@ test('a player with no legal move passes and the other player goes again', () =>
 
 test('a normal move is not a pass', () => {
   assert.equal(play(createGame(), 2, 3).passed, null);
+});
+
+test('the game ends when neither player can move', () => {
+  const game = play(play(WHITE_MUST_PASS, 0, 3), 7, 5);
+  assert.equal(game.over, true);
+  assert.deepEqual(score(game), { black: 7, white: 0 });
+  assert.equal(winner(game), BLACK);
+});
+
+test('no moves can be played once the game is over', () => {
+  const game = play(play(WHITE_MUST_PASS, 0, 3), 7, 5);
+  assert.throws(() => play(game, 1, 0), /over/);
+});
+
+test('a new game scores two each', () => {
+  assert.deepEqual(score(createGame()), { black: 2, white: 2 });
+});
+
+test('equal disc counts are a draw', () => {
+  const game = gameFrom(['BBW.....', 'W.......', '........', '........', '........', '........', '........', '........']);
+  assert.equal(winner(game), null);
+});
+
+test('the player with more discs wins', () => {
+  const game = gameFrom(['BWW.....', 'W.......', '........', '........', '........', '........', '........', '........']);
+  assert.equal(winner(game), WHITE);
 });
