@@ -53,6 +53,12 @@ h1 {
   display: grid;
   place-items: center;
   background: var(--board);
+  cursor: pointer;
+}
+
+.square:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
 }
 
 .disc {

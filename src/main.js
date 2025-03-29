@@ -1,9 +1,16 @@
 // Entry point: wires the game rules to the page.
 
-import { createGame } from './game.js';
+import { createGame, flipsFor, play } from './game.js';
 import { buildBoard, renderBoard } from './ui.js';
 
-const game = createGame();
+let game = createGame();
 
-buildBoard();
+function onSquareClick(row, col) {
+  // Clicks on squares that are not legal moves are ignored.
+  if (game.over || flipsFor(game, row, col).length === 0) return;
+  game = play(game, row, col);
+  renderBoard(game);
+}
+
+buildBoard(onSquareClick);
 renderBoard(game);

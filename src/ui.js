@@ -5,8 +5,8 @@ import { SIZE, squareName } from './game.js';
 
 const boardEl = document.getElementById('board');
 
-// Creates the 64 squares once.
-export function buildBoard() {
+// Creates the 64 squares once. onSquareClick(row, col) is called when one is clicked.
+export function buildBoard(onSquareClick) {
   for (let row = 0; row < SIZE; row++) {
     for (let col = 0; col < SIZE; col++) {
       const square = document.createElement('button');
@@ -14,6 +14,7 @@ export function buildBoard() {
       square.className = 'square';
       square.dataset.row = row;
       square.dataset.col = col;
+      square.addEventListener('click', () => onSquareClick(row, col));
       boardEl.append(square);
     }
   }
