@@ -1,0 +1,35 @@
+// Drawing the game on the page. These functions read the game and update
+// the page; they never change the game itself.
+
+import { SIZE, squareName } from './game.js';
+
+const boardEl = document.getElementById('board');
+
+// Creates the 64 squares once.
+export function buildBoard() {
+  for (let row = 0; row < SIZE; row++) {
+    for (let col = 0; col < SIZE; col++) {
+      const square = document.createElement('button');
+      square.type = 'button';
+      square.className = 'square';
+      square.dataset.row = row;
+      square.dataset.col = col;
+      boardEl.append(square);
+    }
+  }
+}
+
+export function renderBoard(game) {
+  for (const square of boardEl.children) {
+    const row = Number(square.dataset.row);
+    const col = Number(square.dataset.col);
+    const color = game.board[row][col];
+    square.replaceChildren();
+    if (color) {
+      const disc = document.createElement('span');
+      disc.className = `disc ${color}`;
+      square.append(disc);
+    }
+    square.setAttribute('aria-label', `${squareName(row, col)} ${color ?? 'empty'}`);
+  }
+}
