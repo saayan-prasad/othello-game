@@ -1,9 +1,12 @@
 // Drawing the game on the page. These functions read the game and update
 // the page; they never change the game itself.
 
-import { SIZE, squareName } from './game.js';
+import { SIZE, BLACK, WHITE, score, squareName } from './game.js';
 
 const boardEl = document.getElementById('board');
+const statusEl = document.getElementById('status');
+
+const NAMES = { [BLACK]: 'Black', [WHITE]: 'White' };
 
 // Creates the 64 squares once. onSquareClick(row, col) is called when one is clicked.
 export function buildBoard(onSquareClick) {
@@ -33,4 +36,21 @@ export function renderBoard(game) {
     }
     square.setAttribute('aria-label', `${squareName(row, col)} ${color ?? 'empty'}`);
   }
+}
+
+// Disc counts, and a highlight on the player to move.
+export function renderPlayers(game) {
+  const counts = score(game);
+  for (const player of [BLACK, WHITE]) {
+    document.getElementById(`player-${player}`).classList.toggle('active', game.turn === player);
+    document.getElementById(`count-${player}`).textContent = counts[player];
+  }
+}
+
+export function statusText(game) {
+  return `${NAMES[game.turn]} to move.`;
+}
+
+export function renderStatus(game) {
+  statusEl.textContent = statusText(game);
 }
