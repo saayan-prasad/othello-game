@@ -48,6 +48,9 @@ export function renderPlayers(game) {
 }
 
 export function statusText(game) {
+  if (game.passed) {
+    return `${NAMES[game.passed]} has no legal move and passes. ${NAMES[game.turn]} to move again.`;
+  }
   return `${NAMES[game.turn]} to move.`;
 }
 
