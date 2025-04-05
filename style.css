@@ -115,3 +115,28 @@ h1 {
   text-align: center;
   font-size: 1.05rem;
 }
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+button {
+  font: inherit;
+  padding: 8px 18px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid #3c4659;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #343e52;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

@@ -1,7 +1,7 @@
 // Drawing the game on the page. These functions read the game and update
 // the page; they never change the game itself.
 
-import { SIZE, BLACK, WHITE, score, squareName } from './game.js';
+import { SIZE, BLACK, WHITE, score, winner, squareName } from './game.js';
 
 const boardEl = document.getElementById('board');
 const statusEl = document.getElementById('status');
@@ -42,12 +42,18 @@ export function renderBoard(game) {
 export function renderPlayers(game) {
   const counts = score(game);
   for (const player of [BLACK, WHITE]) {
-    document.getElementById(`player-${player}`).classList.toggle('active', game.turn === player);
+    document.getElementById(`player-${player}`).classList.toggle('active', !game.over && game.turn === player);
     document.getElementById(`count-${player}`).textContent = counts[player];
   }
 }
 
 export function statusText(game) {
+  if (game.over) {
+    const { black, white } = score(game);
+    const won = winner(game);
+    if (!won) return `Game over: it's a draw, ${black}–${white}.`;
+    return `Game over: ${NAMES[won]} wins ${Math.max(black, white)}–${Math.min(black, white)}!`;
+  }
   if (game.passed) {
     return `${NAMES[game.passed]} has no legal move and passes. ${NAMES[game.turn]} to move again.`;
   }
