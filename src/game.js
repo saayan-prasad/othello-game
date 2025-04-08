@@ -15,17 +15,18 @@ export function opponent(player) {
 }
 
 // A game is a plain object. Moves return a new one and never change the old one.
-//   board:  8 rows of 8 squares, each BLACK, WHITE or null (empty)
-//   turn:   the player to move
-//   passed: the player who just had to pass, or null
-//   over:   true once neither player can move
+//   board:    8 rows of 8 squares, each BLACK, WHITE or null (empty)
+//   turn:     the player to move
+//   lastMove: [row, col] of the move just played, or null
+//   passed:   the player who just had to pass, or null
+//   over:     true once neither player can move
 export function createGame() {
   const board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
   board[3][3] = WHITE;
   board[3][4] = BLACK;
   board[4][3] = BLACK;
   board[4][4] = WHITE;
-  return { board, turn: BLACK, passed: null, over: false };
+  return { board, turn: BLACK, lastMove: null, passed: null, over: false };
 }
 
 function onBoard(row, col) {
@@ -80,7 +81,7 @@ export function play(game, row, col) {
   board[row][col] = game.turn;
   for (const [r, c] of flips) board[r][c] = game.turn;
 
-  const next = { ...game, board, turn: opponent(game.turn), passed: null };
+  const next = { ...game, board, turn: opponent(game.turn), lastMove: [row, col], passed: null };
   if (legalMoves(next).length > 0) return next;
 
   // The opponent has no legal move, so they pass and the same player goes again,

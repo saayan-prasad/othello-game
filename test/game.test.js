@@ -134,3 +134,8 @@ test('the player with more discs wins', () => {
   const game = gameFrom(['BWW.....', 'W.......', '........', '........', '........', '........', '........', '........']);
   assert.equal(winner(game), WHITE);
 });
+
+test('the last move is remembered', () => {
+  assert.equal(createGame().lastMove, null);
+  assert.deepEqual(play(createGame(), 2, 3).lastMove, [2, 3]);
+});

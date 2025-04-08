@@ -56,6 +56,15 @@ h1 {
   cursor: pointer;
 }
 
+.square.last::after {
+  content: "";
+  position: absolute;
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
 .square:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -3px;

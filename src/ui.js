@@ -24,6 +24,7 @@ export function buildBoard(onSquareClick) {
 }
 
 export function renderBoard(game) {
+  const [lastRow, lastCol] = game.lastMove ?? [];
   for (const square of boardEl.children) {
     const row = Number(square.dataset.row);
     const col = Number(square.dataset.col);
@@ -34,6 +35,7 @@ export function renderBoard(game) {
       disc.className = `disc ${color}`;
       square.append(disc);
     }
+    square.classList.toggle('last', row === lastRow && col === lastCol);
     square.setAttribute('aria-label', `${squareName(row, col)} ${color ?? 'empty'}`);
   }
 }
