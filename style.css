@@ -77,6 +77,34 @@ h1 {
   box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
 }
 
+.disc.place {
+  animation: place 180ms ease-out;
+}
+
+.disc.flip {
+  animation: flip 360ms ease-in-out;
+}
+
+@keyframes place {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes flip {
+  50% {
+    transform: rotateY(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc.place,
+  .disc.flip {
+    animation: none;
+  }
+}
+
 .disc.black {
   background: radial-gradient(circle at 35% 30%, #5a5a5a, #111 70%);
 }

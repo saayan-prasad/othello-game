@@ -23,20 +23,27 @@ export function buildBoard(onSquareClick) {
   }
 }
 
+// Only squares whose contents changed are redrawn, so a new disc can animate in
+// and a captured one can flip. A fresh game (no move yet) is drawn without animation.
 export function renderBoard(game) {
   const [lastRow, lastCol] = game.lastMove ?? [];
   for (const square of boardEl.children) {
     const row = Number(square.dataset.row);
     const col = Number(square.dataset.col);
-    const color = game.board[row][col];
-    square.replaceChildren();
-    if (color) {
-      const disc = document.createElement('span');
-      disc.className = `disc ${color}`;
-      square.append(disc);
+    const color = game.board[row][col] ?? '';
+    const before = square.dataset.color ?? '';
+    if (color !== before) {
+      square.dataset.color = color;
+      square.replaceChildren();
+      if (color) {
+        const disc = document.createElement('span');
+        disc.className = `disc ${color}`;
+        if (game.lastMove) disc.classList.add(before ? 'flip' : 'place');
+        square.append(disc);
+      }
     }
     square.classList.toggle('last', row === lastRow && col === lastCol);
-    square.setAttribute('aria-label', `${squareName(row, col)} ${color ?? 'empty'}`);
+    square.setAttribute('aria-label', `${squareName(row, col)} ${color || 'empty'}`);
   }
 }
 
