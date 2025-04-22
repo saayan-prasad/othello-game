@@ -2,6 +2,7 @@
 // the page; they never change the game itself.
 
 import { SIZE, BLACK, WHITE, score, winner, squareName } from './game.js';
+import { formatTime } from './clock.js';
 
 const boardEl = document.getElementById('board');
 const statusEl = document.getElementById('status');
@@ -71,4 +72,20 @@ export function statusText(game) {
 
 export function renderStatus(game) {
   statusEl.textContent = statusText(game);
+}
+
+// Shows each player's remaining time, or hides the clocks in a timeless game.
+export function renderClocks(clock) {
+  for (const player of [BLACK, WHITE]) {
+    const clockEl = document.getElementById(`clock-${player}`);
+    clockEl.hidden = !clock;
+    if (clock) clockEl.textContent = formatTime(clock.timeLeft(player));
+  }
+}
+
+// Reads the new-game form: null for a timeless game, otherwise { timeMs }.
+export function readTimeControl(form) {
+  const choice = new FormData(form).get('time');
+  if (choice === 'none') return null;
+  return { timeMs: Number(choice) * 60_000 };
 }

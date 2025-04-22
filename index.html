@@ -15,11 +15,13 @@
         <span class="disc black"></span>
         <span class="name">Black</span>
         <span class="count" id="count-black"></span>
+        <span class="clock" id="clock-black" hidden></span>
       </div>
       <div class="player" id="player-white">
         <span class="disc white"></span>
         <span class="name">White</span>
         <span class="count" id="count-white"></span>
+        <span class="clock" id="clock-white" hidden></span>
       </div>
     </div>
     <div class="board" id="board" aria-label="Othello board"></div>
@@ -28,5 +30,23 @@
       <button type="button" id="new-game">New game</button>
     </div>
   </main>
+
+  <dialog id="new-game-dialog">
+    <form method="dialog" id="new-game-form">
+      <h2>New game</h2>
+      <fieldset>
+        <legend>Time per player</legend>
+        <label><input type="radio" name="time" value="none" checked> Timeless</label>
+        <label><input type="radio" name="time" value="1"> 1 min</label>
+        <label><input type="radio" name="time" value="3"> 3 min</label>
+        <label><input type="radio" name="time" value="5"> 5 min</label>
+        <label><input type="radio" name="time" value="10"> 10 min</label>
+      </fieldset>
+      <div class="dialog-buttons">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="start" class="primary">Start</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
