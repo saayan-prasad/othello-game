@@ -58,6 +58,9 @@ export function renderPlayers(game) {
 }
 
 export function statusText(game) {
+  if (game.timedOut) {
+    return `Game over: ${NAMES[game.timedOut]} ran out of time. ${NAMES[winner(game)]} wins!`;
+  }
   if (game.over) {
     const { black, white } = score(game);
     const won = winner(game);

@@ -1,6 +1,6 @@
 // Entry point: wires the game rules to the page.
 
-import { createGame, flipsFor, play } from './game.js';
+import { createGame, endOnTime, flipsFor, play } from './game.js';
 import { ChessClock } from './clock.js';
 import { buildBoard, renderBoard, renderPlayers, renderStatus, renderClocks, readTimeControl } from './ui.js';
 
@@ -28,8 +28,21 @@ function newGame(timeControl) {
   clock = timeControl ? new ChessClock(timeControl) : null;
   if (clock) {
     clock.start(game.turn);
-    ticker = setInterval(() => renderClocks(clock), 100);
+    ticker = setInterval(tick, 100);
   }
+  render();
+}
+
+// Redraws the clocks and ends the game if the player to move has run out of time.
+function tick() {
+  const flagged = clock.flagged();
+  if (!flagged) {
+    renderClocks(clock);
+    return;
+  }
+  game = endOnTime(game, flagged);
+  clock.stop();
+  clearInterval(ticker);
   render();
 }
 

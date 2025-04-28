@@ -19,14 +19,15 @@ export function opponent(player) {
 //   turn:     the player to move
 //   lastMove: [row, col] of the move just played, or null
 //   passed:   the player who just had to pass, or null
-//   over:     true once neither player can move
+//   over:     true once neither player can move, or a player runs out of time
+//   timedOut: the player who ran out of time, or null
 export function createGame() {
   const board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
   board[3][3] = WHITE;
   board[3][4] = BLACK;
   board[4][3] = BLACK;
   board[4][4] = WHITE;
-  return { board, turn: BLACK, lastMove: null, passed: null, over: false };
+  return { board, turn: BLACK, lastMove: null, passed: null, over: false, timedOut: null };
 }
 
 function onBoard(row, col) {
@@ -91,6 +92,11 @@ export function play(game, row, col) {
   return { ...next, over: true };
 }
 
+// Ends the game because `player` ran out of time.
+export function endOnTime(game, player) {
+  return { ...game, over: true, timedOut: player };
+}
+
 export function score(game) {
   let black = 0;
   let white = 0;
@@ -103,8 +109,10 @@ export function score(game) {
   return { black, white };
 }
 
-// The player with more discs, or null for a draw.
+// The winner of a finished game, or null for a draw. Running out of time
+// loses whatever the disc count; otherwise the player with more discs wins.
 export function winner(game) {
+  if (game.timedOut) return opponent(game.timedOut);
   const { black, white } = score(game);
   if (black === white) return null;
   return black > white ? BLACK : WHITE;

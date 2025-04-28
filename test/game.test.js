@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BLACK, WHITE, createGame, flipsFor, legalMoves, play, score, winner } from '../src/game.js';
+import { BLACK, WHITE, createGame, endOnTime, flipsFor, legalMoves, play, score, winner } from '../src/game.js';
 
 // Builds a game from 8 strings, one per row: B = black, W = white, . = empty.
 function gameFrom(rows, turn = BLACK) {
@@ -138,4 +138,11 @@ test('the player with more discs wins', () => {
 test('the last move is remembered', () => {
   assert.equal(createGame().lastMove, null);
   assert.deepEqual(play(createGame(), 2, 3).lastMove, [2, 3]);
+});
+
+test('running out of time loses, even with more discs', () => {
+  const game = endOnTime(play(createGame(), 2, 3), BLACK);
+  assert.equal(game.over, true);
+  assert.equal(game.timedOut, BLACK);
+  assert.equal(winner(game), WHITE);
 });
