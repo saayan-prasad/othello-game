@@ -9,17 +9,27 @@ const newGameForm = document.getElementById('new-game-form');
 
 let game;
 let clock; // null in a timeless game
+let ticker; // redraws the running clock several times a second
 
 function onSquareClick(row, col) {
   // Clicks on squares that are not legal moves are ignored.
   if (game.over || flipsFor(game, row, col).length === 0) return;
   game = play(game, row, col);
+  if (clock) {
+    if (game.over) clock.stop();
+    else clock.switchTo(game.turn);
+  }
   render();
 }
 
 function newGame(timeControl) {
+  clearInterval(ticker);
   game = createGame();
   clock = timeControl ? new ChessClock(timeControl) : null;
+  if (clock) {
+    clock.start(game.turn);
+    ticker = setInterval(() => renderClocks(clock), 100);
+  }
   render();
 }
 

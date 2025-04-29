@@ -79,7 +79,11 @@ export function renderClocks(clock) {
   for (const player of [BLACK, WHITE]) {
     const clockEl = document.getElementById(`clock-${player}`);
     clockEl.hidden = !clock;
-    if (clock) clockEl.textContent = formatTime(clock.timeLeft(player));
+    if (!clock) continue;
+    const left = clock.timeLeft(player);
+    clockEl.textContent = formatTime(left);
+    clockEl.classList.toggle('running', clock.active === player);
+    clockEl.classList.toggle('low', left < 10_000);
   }
 }
 
