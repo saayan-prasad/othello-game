@@ -91,8 +91,15 @@ export function renderClocks(clock) {
 }
 
 // Reads the new-game form: null for a timeless game, otherwise { timeMs }.
+// Custom times are kept between 1 and 60 whole minutes, whatever was typed.
 export function readTimeControl(form) {
-  const choice = new FormData(form).get('time');
+  const data = new FormData(form);
+  const choice = data.get('time');
   if (choice === 'none') return null;
-  return { timeMs: Number(choice) * 60_000 };
+  const minutes = choice === 'custom' ? clamp(Math.round(Number(data.get('custom-minutes'))), 1, 60) : Number(choice);
+  return { timeMs: minutes * 60_000 };
+}
+
+function clamp(value, min, max) {
+  return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
 }

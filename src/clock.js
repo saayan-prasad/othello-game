@@ -3,6 +3,9 @@
 
 import { BLACK, WHITE } from './game.js';
 
+// Nobody gets more than an hour, however the clock is set up.
+export const MAX_TIME_MS = 60 * 60 * 1000;
+
 export class ChessClock {
   #remaining;
   #now;
@@ -10,6 +13,9 @@ export class ChessClock {
   #since = 0; // when the active player's remaining time was last brought up to date
 
   constructor({ timeMs, now = () => performance.now() }) {
+    if (!Number.isFinite(timeMs) || timeMs <= 0 || timeMs > MAX_TIME_MS) {
+      throw new RangeError('Time per player must be more than 0 and at most 60 minutes');
+    }
     this.#remaining = { [BLACK]: timeMs, [WHITE]: timeMs };
     this.#now = now;
   }

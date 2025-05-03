@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BLACK, WHITE } from '../src/game.js';
-import { ChessClock, formatTime } from '../src/clock.js';
+import { ChessClock, MAX_TIME_MS, formatTime } from '../src/clock.js';
 
 // A clock driven by a fake time source that tests move forward by hand.
 function fakeClock(options) {
@@ -59,4 +59,13 @@ test('times are shown as minutes and seconds, with tenths under ten seconds', ()
   assert.equal(formatTime(9_999), '0:09.9');
   assert.equal(formatTime(430), '0:00.4');
   assert.equal(formatTime(0), '0:00.0');
+});
+
+test('a clock allows up to an hour per player and no more', () => {
+  assert.equal(new ChessClock({ timeMs: MAX_TIME_MS }).timeLeft(BLACK), 60 * MINUTE);
+  assert.throws(() => new ChessClock({ timeMs: MAX_TIME_MS + 1 }), RangeError);
+  assert.throws(() => new ChessClock({ timeMs: 0 }), RangeError);
+  assert.throws(() => new ChessClock({ timeMs: -MINUTE }), RangeError);
+  assert.throws(() => new ChessClock({ timeMs: NaN }), RangeError);
+  assert.throws(() => new ChessClock({ timeMs: Infinity }), RangeError);
 });

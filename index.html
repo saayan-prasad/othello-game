@@ -41,6 +41,11 @@
         <label><input type="radio" name="time" value="3"> 3 min</label>
         <label><input type="radio" name="time" value="5"> 5 min</label>
         <label><input type="radio" name="time" value="10"> 10 min</label>
+        <label>
+          <input type="radio" name="time" value="custom"> Custom:
+          <input type="number" name="custom-minutes" min="1" max="60" step="1" value="15"
+                 aria-label="Custom minutes per player"> min (up to 60)
+        </label>
       </fieldset>
       <div class="dialog-buttons">
         <button value="cancel" formnovalidate>Cancel</button>

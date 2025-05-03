@@ -60,5 +60,10 @@ newGameForm.addEventListener('submit', (event) => {
   if (event.submitter?.value === 'start') newGame(readTimeControl(newGameForm));
 });
 
+// Typing a custom time selects the Custom option.
+newGameForm.elements['custom-minutes'].addEventListener('focus', () => {
+  newGameForm.querySelector('input[name="time"][value="custom"]').checked = true;
+});
+
 newGame(null);
 newGameDialog.showModal();
