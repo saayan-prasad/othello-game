@@ -3,20 +3,27 @@
 
 import { BLACK, WHITE } from './game.js';
 
-// Nobody gets more than an hour, however the clock is set up.
+// Nobody gets more than an hour, however the clock is set up, and
+// increments add at most a minute per move.
 export const MAX_TIME_MS = 60 * 60 * 1000;
+export const MAX_INCREMENT_MS = 60 * 1000;
 
 export class ChessClock {
   #remaining;
+  #increment;
   #now;
   #active = null; // the player whose time is running, or null
   #since = 0; // when the active player's remaining time was last brought up to date
 
-  constructor({ timeMs, now = () => performance.now() }) {
+  constructor({ timeMs, incrementMs = 0, now = () => performance.now() }) {
     if (!Number.isFinite(timeMs) || timeMs <= 0 || timeMs > MAX_TIME_MS) {
       throw new RangeError('Time per player must be more than 0 and at most 60 minutes');
     }
+    if (!Number.isFinite(incrementMs) || incrementMs < 0 || incrementMs > MAX_INCREMENT_MS) {
+      throw new RangeError('The increment must be between 0 and 60 seconds');
+    }
     this.#remaining = { [BLACK]: timeMs, [WHITE]: timeMs };
+    this.#increment = incrementMs;
     this.#now = now;
   }
 
@@ -35,9 +42,15 @@ export class ChessClock {
     this.#active = player;
   }
 
-  // Called after a move: the mover's clock stops and `player`'s starts.
+  // Called after a move: the mover gets the increment (never going above an
+  // hour), their clock stops, and `player`'s starts.
   switchTo(player) {
-    this.start(player);
+    this.#settle();
+    const mover = this.#active;
+    if (mover && this.#remaining[mover] > 0) {
+      this.#remaining[mover] = Math.min(MAX_TIME_MS, this.#remaining[mover] + this.#increment);
+    }
+    this.#active = player;
   }
 
   stop() {

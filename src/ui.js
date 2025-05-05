@@ -90,14 +90,16 @@ export function renderClocks(clock) {
   }
 }
 
-// Reads the new-game form: null for a timeless game, otherwise { timeMs }.
-// Custom times are kept between 1 and 60 whole minutes, whatever was typed.
+// Reads the new-game form: null for a timeless game, otherwise { timeMs, incrementMs }.
+// Custom times are kept between 1 and 60 whole minutes and increments between
+// 0 and 60 seconds, whatever was typed.
 export function readTimeControl(form) {
   const data = new FormData(form);
   const choice = data.get('time');
   if (choice === 'none') return null;
   const minutes = choice === 'custom' ? clamp(Math.round(Number(data.get('custom-minutes'))), 1, 60) : Number(choice);
-  return { timeMs: minutes * 60_000 };
+  const increment = clamp(Math.round(Number(data.get('increment'))), 0, 60);
+  return { timeMs: minutes * 60_000, incrementMs: increment * 1000 };
 }
 
 function clamp(value, min, max) {

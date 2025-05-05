@@ -47,6 +47,11 @@
                  aria-label="Custom minutes per player"> min (up to 60)
         </label>
       </fieldset>
+      <label class="increment">
+        Add
+        <input type="number" name="increment" min="0" max="60" step="1" value="0"
+               aria-label="Seconds added after each move"> seconds after each move
+      </label>
       <div class="dialog-buttons">
         <button value="cancel" formnovalidate>Cancel</button>
         <button value="start" class="primary">Start</button>

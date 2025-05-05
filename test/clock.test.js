@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BLACK, WHITE } from '../src/game.js';
-import { ChessClock, MAX_TIME_MS, formatTime } from '../src/clock.js';
+import { ChessClock, MAX_TIME_MS, MAX_INCREMENT_MS, formatTime } from '../src/clock.js';
 
 // A clock driven by a fake time source that tests move forward by hand.
 function fakeClock(options) {
@@ -68,4 +68,50 @@ test('a clock allows up to an hour per player and no more', () => {
   assert.throws(() => new ChessClock({ timeMs: -MINUTE }), RangeError);
   assert.throws(() => new ChessClock({ timeMs: NaN }), RangeError);
   assert.throws(() => new ChessClock({ timeMs: Infinity }), RangeError);
+});
+
+test('the increment is added after each move', () => {
+  const { clock, advance } = fakeClock({ timeMs: MINUTE, incrementMs: 2000 });
+  clock.start(BLACK);
+  advance(5000);
+  clock.switchTo(WHITE);
+  assert.equal(clock.timeLeft(BLACK), MINUTE - 5000 + 2000);
+  clock.switchTo(BLACK);
+  assert.equal(clock.timeLeft(WHITE), MINUTE + 2000);
+});
+
+test('the increment is also added when the opponent passes', () => {
+  const { clock, advance } = fakeClock({ timeMs: MINUTE, incrementMs: 2000 });
+  clock.start(BLACK);
+  advance(1000);
+  clock.switchTo(BLACK);
+  assert.equal(clock.timeLeft(BLACK), MINUTE + 1000);
+});
+
+test('starting a clock does not add the increment', () => {
+  const { clock } = fakeClock({ timeMs: MINUTE, incrementMs: 2000 });
+  clock.start(BLACK);
+  clock.start(WHITE);
+  assert.equal(clock.timeLeft(BLACK), MINUTE);
+});
+
+test('increments never take a player above an hour', () => {
+  const { clock } = fakeClock({ timeMs: MAX_TIME_MS, incrementMs: MAX_INCREMENT_MS });
+  clock.start(BLACK);
+  clock.switchTo(WHITE);
+  assert.equal(clock.timeLeft(BLACK), MAX_TIME_MS);
+});
+
+test('a player who has run out of time gets no increment', () => {
+  const { clock, advance } = fakeClock({ timeMs: MINUTE, incrementMs: 5000 });
+  clock.start(BLACK);
+  advance(2 * MINUTE);
+  clock.switchTo(WHITE);
+  assert.equal(clock.timeLeft(BLACK), 0);
+});
+
+test('the increment must be between 0 and 60 seconds', () => {
+  assert.throws(() => new ChessClock({ timeMs: MINUTE, incrementMs: MAX_INCREMENT_MS + 1 }), RangeError);
+  assert.throws(() => new ChessClock({ timeMs: MINUTE, incrementMs: -1 }), RangeError);
+  assert.throws(() => new ChessClock({ timeMs: MINUTE, incrementMs: NaN }), RangeError);
 });

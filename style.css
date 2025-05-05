@@ -240,6 +240,12 @@ legend {
   color: var(--muted);
 }
 
+.increment {
+  display: block;
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
 .dialog-buttons {
   display: flex;
   justify-content: flex-end;
