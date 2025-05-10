@@ -115,3 +115,18 @@ test('the increment must be between 0 and 60 seconds', () => {
   assert.throws(() => new ChessClock({ timeMs: MINUTE, incrementMs: -1 }), RangeError);
   assert.throws(() => new ChessClock({ timeMs: MINUTE, incrementMs: NaN }), RangeError);
 });
+
+test('a paused clock does not run until it is resumed', () => {
+  const { clock, advance } = fakeClock({ timeMs: MINUTE });
+  clock.start(BLACK);
+  advance(1000);
+  clock.pause();
+  advance(10 * MINUTE);
+  assert.equal(clock.paused, true);
+  assert.equal(clock.timeLeft(BLACK), MINUTE - 1000);
+  assert.equal(clock.flagged(), null);
+  clock.resume();
+  advance(2000);
+  assert.equal(clock.paused, false);
+  assert.equal(clock.timeLeft(BLACK), MINUTE - 3000);
+});

@@ -14,6 +14,7 @@ export class ChessClock {
   #now;
   #active = null; // the player whose time is running, or null
   #since = 0; // when the active player's remaining time was last brought up to date
+  #paused = false;
 
   constructor({ timeMs, incrementMs = 0, now = () => performance.now() }) {
     if (!Number.isFinite(timeMs) || timeMs <= 0 || timeMs > MAX_TIME_MS) {
@@ -31,8 +32,12 @@ export class ChessClock {
     return this.#active;
   }
 
+  get paused() {
+    return this.#paused;
+  }
+
   timeLeft(player) {
-    const running = player === this.#active ? this.#now() - this.#since : 0;
+    const running = player === this.#active && !this.#paused ? this.#now() - this.#since : 0;
     return Math.max(0, this.#remaining[player] - running);
   }
 
@@ -56,6 +61,17 @@ export class ChessClock {
   stop() {
     this.#settle();
     this.#active = null;
+  }
+
+  // While paused no one's time runs.
+  pause() {
+    this.#settle();
+    this.#paused = true;
+  }
+
+  resume() {
+    this.#paused = false;
+    this.#since = this.#now();
   }
 
   // The player who has run out of time, if any.

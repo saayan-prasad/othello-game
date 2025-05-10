@@ -57,7 +57,7 @@ export function renderPlayers(game) {
   }
 }
 
-export function statusText(game) {
+export function statusText(game, clock) {
   if (game.timedOut) {
     return `Game over: ${NAMES[game.timedOut]} ran out of time. ${NAMES[winner(game)]} wins!`;
   }
@@ -67,14 +67,15 @@ export function statusText(game) {
     if (!won) return `Game over: it's a draw, ${black}–${white}.`;
     return `Game over: ${NAMES[won]} wins ${Math.max(black, white)}–${Math.min(black, white)}!`;
   }
+  if (clock?.paused) return 'Paused. Press Resume to carry on.';
   if (game.passed) {
     return `${NAMES[game.passed]} has no legal move and passes. ${NAMES[game.turn]} to move again.`;
   }
   return `${NAMES[game.turn]} to move.`;
 }
 
-export function renderStatus(game) {
-  statusEl.textContent = statusText(game);
+export function renderStatus(game, clock) {
+  statusEl.textContent = statusText(game, clock);
 }
 
 // Shows each player's remaining time, or hides the clocks in a timeless game.
@@ -85,7 +86,7 @@ export function renderClocks(clock) {
     if (!clock) continue;
     const left = clock.timeLeft(player);
     clockEl.textContent = formatTime(left);
-    clockEl.classList.toggle('running', clock.active === player);
+    clockEl.classList.toggle('running', clock.active === player && !clock.paused);
     clockEl.classList.toggle('low', left < 10_000);
   }
 }

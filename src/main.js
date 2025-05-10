@@ -6,6 +6,8 @@ import { buildBoard, renderBoard, renderPlayers, renderStatus, renderClocks, rea
 
 const newGameDialog = document.getElementById('new-game-dialog');
 const newGameForm = document.getElementById('new-game-form');
+const boardEl = document.getElementById('board');
+const pauseButton = document.getElementById('pause');
 
 let game;
 let clock; // null in a timeless game
@@ -13,7 +15,7 @@ let ticker; // redraws the running clock several times a second
 
 function onSquareClick(row, col) {
   // Clicks on squares that are not legal moves are ignored.
-  if (game.over || flipsFor(game, row, col).length === 0) return;
+  if (game.over || clock?.paused || flipsFor(game, row, col).length === 0) return;
   game = play(game, row, col);
   if (clock) {
     if (game.over) clock.stop();
@@ -46,15 +48,38 @@ function tick() {
   render();
 }
 
+// The board is hidden while paused, so no one can study it while the clocks are stopped.
+function togglePause() {
+  if (!clock || game.over) return;
+  if (clock.paused) clock.resume();
+  else clock.pause();
+  render();
+}
+
+// The clock is paused while the dialog is open: choosing Cancel leaves the
+// game paused rather than charging the player for the time spent in it.
+function openNewGameDialog() {
+  if (clock && !game.over && !clock.paused) {
+    clock.pause();
+    render();
+  }
+  newGameDialog.showModal();
+}
+
 function render() {
   renderBoard(game);
   renderPlayers(game);
   renderClocks(clock);
-  renderStatus(game);
+  renderStatus(game, clock);
+  boardEl.classList.toggle('paused', Boolean(clock?.paused));
+  pauseButton.hidden = !clock;
+  pauseButton.disabled = game.over;
+  pauseButton.textContent = clock?.paused ? 'Resume' : 'Pause';
 }
 
 buildBoard(onSquareClick);
-document.getElementById('new-game').addEventListener('click', () => newGameDialog.showModal());
+pauseButton.addEventListener('click', togglePause);
+document.getElementById('new-game').addEventListener('click', openNewGameDialog);
 newGameForm.addEventListener('submit', (event) => {
   // The dialog closes by itself; only Start begins a new game.
   if (event.submitter?.value === 'start') newGame(readTimeControl(newGameForm));

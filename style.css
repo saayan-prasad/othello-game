@@ -66,6 +66,15 @@ h1 {
   background: var(--accent);
 }
 
+.board.paused .square {
+  cursor: default;
+}
+
+.board.paused .disc,
+.board.paused .square.last::after {
+  visibility: hidden;
+}
+
 .square:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
