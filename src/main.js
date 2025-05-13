@@ -8,14 +8,17 @@ const newGameDialog = document.getElementById('new-game-dialog');
 const newGameForm = document.getElementById('new-game-form');
 const boardEl = document.getElementById('board');
 const pauseButton = document.getElementById('pause');
+const undoButton = document.getElementById('undo');
 
 let game;
+let history; // earlier positions of this game, for undo
 let clock; // null in a timeless game
 let ticker; // redraws the running clock several times a second
 
 function onSquareClick(row, col) {
   // Clicks on squares that are not legal moves are ignored.
   if (game.over || clock?.paused || flipsFor(game, row, col).length === 0) return;
+  history.push(game);
   game = play(game, row, col);
   if (clock) {
     if (game.over) clock.stop();
@@ -27,6 +30,7 @@ function onSquareClick(row, col) {
 function newGame(timeControl) {
   clearInterval(ticker);
   game = createGame();
+  history = [];
   clock = timeControl ? new ChessClock(timeControl) : null;
   if (clock) {
     clock.start(game.turn);
@@ -45,6 +49,19 @@ function tick() {
   game = endOnTime(game, flagged);
   clock.stop();
   clearInterval(ticker);
+  render();
+}
+
+function canUndo() {
+  return history.length > 0 && !game.timedOut && !clock?.paused;
+}
+
+// Takes back the last move. In timed games the clock passes back to the player
+// who is to move again, but time already used is not given back.
+function undo() {
+  if (!canUndo()) return;
+  game = history.pop();
+  clock?.start(game.turn);
   render();
 }
 
@@ -72,12 +89,14 @@ function render() {
   renderClocks(clock);
   renderStatus(game, clock);
   boardEl.classList.toggle('paused', Boolean(clock?.paused));
+  undoButton.disabled = !canUndo();
   pauseButton.hidden = !clock;
   pauseButton.disabled = game.over;
   pauseButton.textContent = clock?.paused ? 'Resume' : 'Pause';
 }
 
 buildBoard(onSquareClick);
+undoButton.addEventListener('click', undo);
 pauseButton.addEventListener('click', togglePause);
 document.getElementById('new-game').addEventListener('click', openNewGameDialog);
 newGameForm.addEventListener('submit', (event) => {
