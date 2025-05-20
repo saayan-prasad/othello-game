@@ -39,7 +39,9 @@ h1 {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  /* minmax(0, 1fr) keeps all rows and columns equal, whatever is in them. */
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   gap: 2px;
   padding: 2px;
   aspect-ratio: 1;
@@ -85,6 +87,13 @@ h1 {
   aspect-ratio: 1;
   border-radius: 50%;
   box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+}
+
+/* Discs on the board sit inside their square without affecting its size. */
+.square .disc {
+  position: absolute;
+  inset: 10%;
+  width: auto;
 }
 
 .disc.place {
