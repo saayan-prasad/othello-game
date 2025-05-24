@@ -21,7 +21,8 @@ plays again. The game ends when neither player can move, and whoever has more di
 
 - **Timeless:** no clocks.
 - **1, 3, 5 or 10 minutes** per player, or a **custom** time of up to 60 minutes.
-- An optional **increment** of up to 60 seconds is added to your clock after each of your moves.
+- Each player's **first move is untimed**: your clock starts on your second move.
+- An optional **increment** of up to 60 seconds is added to your clock after each of your timed moves.
 
 Only the player to move loses time, and running out of time loses the game whatever the score.
 **Pause** stops both clocks and hides the board. Undo in a timed game hands the clock back, but

@@ -22,9 +22,21 @@ function onSquareClick(row, col) {
   game = play(game, row, col);
   if (clock) {
     if (game.over) clock.stop();
-    else clock.switchTo(game.turn);
+    else handClockTo(game.turn);
   }
   render();
+}
+
+// Each player's first move is untimed: a clock only runs for a player who has
+// already moved. Every position in the history was followed by a move from the
+// player whose turn it was, so that tells us who has moved.
+function hasMoved(player) {
+  return history.some((position) => position.turn === player);
+}
+
+function handClockTo(player) {
+  if (hasMoved(player)) clock.switchTo(player);
+  else clock.stop();
 }
 
 function newGame(timeControl) {
@@ -32,10 +44,7 @@ function newGame(timeControl) {
   game = createGame();
   history = [];
   clock = timeControl ? new ChessClock(timeControl) : null;
-  if (clock) {
-    clock.start(game.turn);
-    ticker = setInterval(tick, 100);
-  }
+  if (clock) ticker = setInterval(tick, 100); // no clock runs until each player has moved
   render();
 }
 
@@ -61,7 +70,10 @@ function canUndo() {
 function undo() {
   if (!canUndo()) return;
   game = history.pop();
-  clock?.start(game.turn);
+  if (clock) {
+    if (hasMoved(game.turn)) clock.start(game.turn);
+    else clock.stop();
+  }
   render();
 }
 
