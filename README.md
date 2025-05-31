@@ -57,3 +57,4 @@ node --test
 | `src/ui.js` | Draws the board, players, clocks and status line. |
 | `src/main.js` | Connects the rules and the clock to the page. |
 | `test/` | Tests for `game.js` and `clock.js`. |
+| `favicon.svg` | The icon shown in the browser tab. |
