@@ -48,11 +48,15 @@ export function renderBoard(game) {
   }
 }
 
-// Disc counts, and a highlight on the player to move.
+// Disc counts, a highlight on the player to move, and a crown for the winner
+// once the game is over (no crown after a draw).
 export function renderPlayers(game) {
   const counts = score(game);
+  const won = game.over ? winner(game) : null;
   for (const player of [BLACK, WHITE]) {
-    document.getElementById(`player-${player}`).classList.toggle('active', !game.over && game.turn === player);
+    const panel = document.getElementById(`player-${player}`);
+    panel.classList.toggle('active', !game.over && game.turn === player);
+    panel.querySelector('.crown').hidden = won !== player;
     document.getElementById(`count-${player}`).textContent = counts[player];
   }
 }

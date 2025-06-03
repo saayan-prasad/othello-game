@@ -163,6 +163,36 @@ h1 {
   width: 22px;
 }
 
+.player .crown[hidden] {
+  display: none;
+}
+
+.player .crown {
+  display: flex;
+  width: 24px;
+  fill: var(--accent);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
+  animation: crown 400ms ease-out;
+}
+
+.player .crown svg {
+  width: 100%;
+  height: auto;
+}
+
+@keyframes crown {
+  from {
+    transform: translateY(-8px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player .crown {
+    animation: none;
+  }
+}
+
 .player .count {
   margin-left: auto;
   font-size: 1.3rem;
