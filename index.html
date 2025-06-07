@@ -36,6 +36,18 @@
     </div>
   </main>
 
+  <dialog id="result-dialog" class="result">
+    <form method="dialog">
+      <span class="crown" id="result-crown" hidden><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 16 L1 4 L7 9 L12 1 L17 9 L23 4 L22 16 Z"/></svg></span>
+      <h2 id="result-title"></h2>
+      <p id="result-detail"></p>
+      <div class="dialog-buttons">
+        <button value="close">Look at the board</button>
+        <button value="new" class="primary">New game</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="new-game-dialog">
     <form method="dialog" id="new-game-form">
       <h2>New game</h2>

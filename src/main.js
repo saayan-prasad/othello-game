@@ -2,10 +2,11 @@
 
 import { createGame, endOnTime, flipsFor, play } from './game.js';
 import { ChessClock } from './clock.js';
-import { buildBoard, renderBoard, renderPlayers, renderStatus, renderClocks, readTimeControl } from './ui.js';
+import { buildBoard, renderBoard, renderPlayers, renderStatus, renderClocks, renderResult, readTimeControl } from './ui.js';
 
 const newGameDialog = document.getElementById('new-game-dialog');
 const newGameForm = document.getElementById('new-game-form');
+const resultDialog = document.getElementById('result-dialog');
 const boardEl = document.getElementById('board');
 const pauseButton = document.getElementById('pause');
 const undoButton = document.getElementById('undo');
@@ -14,6 +15,11 @@ let game;
 let history; // earlier positions of this game, for undo
 let clock; // null in a timeless game
 let ticker; // redraws the running clock several times a second
+let resultTimer; // shows the result dialog shortly after the game ends
+
+// Wait a moment after the last move, so the players can see the final
+// position and the crown, before the result dialog appears.
+const RESULT_DELAY_MS = 1000;
 
 function onSquareClick(row, col) {
   // Clicks on squares that are not legal moves are ignored.
@@ -25,6 +31,17 @@ function onSquareClick(row, col) {
     else handClockTo(game.turn);
   }
   render();
+  if (game.over) showResultSoon();
+}
+
+function showResultSoon() {
+  clearTimeout(resultTimer);
+  resultTimer = setTimeout(() => {
+    // Not if the move was undone, or a new game was started, in the meantime.
+    if (!game.over || newGameDialog.open) return;
+    renderResult(game);
+    resultDialog.showModal();
+  }, RESULT_DELAY_MS);
 }
 
 // Each player's first move is untimed: a clock only runs for a player who has
@@ -41,6 +58,7 @@ function handClockTo(player) {
 
 function newGame(timeControl) {
   clearInterval(ticker);
+  clearTimeout(resultTimer);
   game = createGame();
   history = [];
   clock = timeControl ? new ChessClock(timeControl) : null;
@@ -59,6 +77,7 @@ function tick() {
   clock.stop();
   clearInterval(ticker);
   render();
+  showResultSoon();
 }
 
 function canUndo() {
@@ -70,6 +89,7 @@ function canUndo() {
 function undo() {
   if (!canUndo()) return;
   game = history.pop();
+  clearTimeout(resultTimer);
   if (clock) {
     if (hasMoved(game.turn)) clock.start(game.turn);
     else clock.stop();
@@ -114,6 +134,10 @@ document.getElementById('new-game').addEventListener('click', openNewGameDialog)
 newGameForm.addEventListener('submit', (event) => {
   // The dialog closes by itself; only Start begins a new game.
   if (event.submitter?.value === 'start') newGame(readTimeControl(newGameForm));
+});
+
+resultDialog.addEventListener('close', () => {
+  if (resultDialog.returnValue === 'new') openNewGameDialog();
 });
 
 // Typing a custom time selects the Custom option.

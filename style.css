@@ -264,6 +264,36 @@ dialog::backdrop {
   background: rgb(0 0 0 / 0.55);
 }
 
+dialog.result {
+  text-align: center;
+}
+
+dialog.result .crown {
+  display: block;
+  width: 48px;
+  margin: 0 auto 6px;
+  fill: var(--accent);
+}
+
+dialog.result .crown svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+dialog.result .crown[hidden] {
+  display: none;
+}
+
+dialog.result p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+dialog.result .dialog-buttons {
+  justify-content: center;
+}
+
 dialog h2 {
   margin: 0 0 12px;
   font-size: 1.2rem;

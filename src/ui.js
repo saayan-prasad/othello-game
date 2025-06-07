@@ -78,6 +78,25 @@ export function statusText(game, clock) {
   return `${NAMES[game.turn]} to move.`;
 }
 
+// The title and line of detail for the dialog shown when a game ends.
+export function resultText(game) {
+  const { black, white } = score(game);
+  const discs = `${Math.max(black, white)}–${Math.min(black, white)}`;
+  const won = winner(game);
+  if (game.timedOut) {
+    return { winner: won, title: `${NAMES[won]} wins on time!`, detail: `${NAMES[game.timedOut]} ran out of time.` };
+  }
+  if (!won) return { winner: null, title: "It's a draw", detail: `${black}–${white} on the board.` };
+  return { winner: won, title: `${NAMES[won]} wins!`, detail: `${discs} on the board.` };
+}
+
+export function renderResult(game) {
+  const { winner: won, title, detail } = resultText(game);
+  document.getElementById('result-crown').hidden = !won;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-detail').textContent = detail;
+}
+
 export function renderStatus(game, clock) {
   statusEl.textContent = statusText(game, clock);
 }
