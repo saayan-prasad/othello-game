@@ -2,11 +2,14 @@
 
 import { createGame, endOnTime, flipsFor, play } from './game.js';
 import { ChessClock } from './clock.js';
+import { loadSettings, saveSettings } from './settings.js';
 import { buildBoard, renderBoard, renderPlayers, renderStatus, renderClocks, renderResult, readTimeControl } from './ui.js';
 
 const newGameDialog = document.getElementById('new-game-dialog');
 const newGameForm = document.getElementById('new-game-form');
 const resultDialog = document.getElementById('result-dialog');
+const settingsDialog = document.getElementById('settings-dialog');
+const settingsForm = document.getElementById('settings-form');
 const boardEl = document.getElementById('board');
 const pauseButton = document.getElementById('pause');
 const undoButton = document.getElementById('undo');
@@ -16,6 +19,17 @@ let history; // earlier positions of this game, for undo
 let clock; // null in a timeless game
 let ticker; // redraws the running clock several times a second
 let resultTimer; // shows the result dialog shortly after the game ends
+
+// Browsers can refuse access to storage (for example in some private modes).
+function browserStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+let settings = loadSettings(browserStorage());
 
 // Wait a moment after the last move, so the players can see the final
 // position and the crown, before the result dialog appears.
@@ -116,7 +130,7 @@ function openNewGameDialog() {
 }
 
 function render() {
-  renderBoard(game);
+  renderBoard(game, settings);
   renderPlayers(game);
   renderClocks(clock);
   renderStatus(game, clock);
@@ -134,6 +148,17 @@ document.getElementById('new-game').addEventListener('click', openNewGameDialog)
 newGameForm.addEventListener('submit', (event) => {
   // The dialog closes by itself; only Start begins a new game.
   if (event.submitter?.value === 'start') newGame(readTimeControl(newGameForm));
+});
+
+// Settings take effect as soon as a box is ticked or unticked.
+document.getElementById('settings').addEventListener('click', () => {
+  for (const [key, value] of Object.entries(settings)) settingsForm.elements[key].checked = value;
+  settingsDialog.showModal();
+});
+settingsForm.addEventListener('change', () => {
+  for (const key of Object.keys(settings)) settings[key] = settingsForm.elements[key].checked;
+  saveSettings(settings, browserStorage());
+  render();
 });
 
 resultDialog.addEventListener('close', () => {

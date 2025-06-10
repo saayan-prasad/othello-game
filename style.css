@@ -77,7 +77,22 @@ h1 {
   cursor: default;
 }
 
+/* A dot on each square the player to move can play on. */
+.square.hint::before {
+  content: "";
+  position: absolute;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.22);
+}
+
+.square.hint:hover::before {
+  background: rgb(0 0 0 / 0.4);
+}
+
 .board.paused .disc,
+.board.paused .square.hint::before,
 .board.paused .square.last::after {
   visibility: hidden;
 }

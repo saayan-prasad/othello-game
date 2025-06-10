@@ -33,8 +33,21 @@
       <button type="button" id="undo" disabled>Undo</button>
       <button type="button" id="pause" hidden>Pause</button>
       <button type="button" id="new-game">New game</button>
+      <button type="button" id="settings">Settings</button>
     </div>
   </main>
+
+  <dialog id="settings-dialog">
+    <form method="dialog" id="settings-form">
+      <h2>Settings</h2>
+      <fieldset>
+        <label><input type="checkbox" name="showLegalMoves"> Show legal moves</label>
+      </fieldset>
+      <div class="dialog-buttons">
+        <button value="done" class="primary">Done</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="result-dialog" class="result">
     <form method="dialog">

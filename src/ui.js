@@ -1,7 +1,7 @@
 // Drawing the game on the page. These functions read the game and update
 // the page; they never change the game itself.
 
-import { SIZE, BLACK, WHITE, score, winner, squareName } from './game.js';
+import { SIZE, BLACK, WHITE, score, winner, squareName, legalMoves } from './game.js';
 import { formatTime } from './clock.js';
 
 const boardEl = document.getElementById('board');
@@ -26,8 +26,10 @@ export function buildBoard(onSquareClick) {
 
 // Only squares whose contents changed are redrawn, so a new disc can animate in
 // and a captured one can flip. A fresh game (no move yet) is drawn without animation.
-export function renderBoard(game) {
+// With showLegalMoves, the squares the player to move can play on are marked.
+export function renderBoard(game, { showLegalMoves = false } = {}) {
   const [lastRow, lastCol] = game.lastMove ?? [];
+  const legal = new Set(showLegalMoves && !game.over ? legalMoves(game).map(([r, c]) => `${r},${c}`) : []);
   for (const square of boardEl.children) {
     const row = Number(square.dataset.row);
     const col = Number(square.dataset.col);
@@ -44,6 +46,7 @@ export function renderBoard(game) {
       }
     }
     square.classList.toggle('last', row === lastRow && col === lastCol);
+    square.classList.toggle('hint', legal.has(`${row},${col}`));
     square.setAttribute('aria-label', `${squareName(row, col)} ${color || 'empty'}`);
   }
 }
