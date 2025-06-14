@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BLACK, WHITE } from '../src/game.js';
-import { ChessClock, MAX_TIME_MS, MAX_INCREMENT_MS, formatTime } from '../src/clock.js';
+import { ChessClock, MAX_TIME_MS, MAX_INCREMENT_MS, formatTime, lowTimeSecond } from '../src/clock.js';
 
 // A clock driven by a fake time source that tests move forward by hand.
 function fakeClock(options) {
@@ -129,4 +129,13 @@ test('a paused clock does not run until it is resumed', () => {
   advance(2000);
   assert.equal(clock.paused, false);
   assert.equal(clock.timeLeft(BLACK), MINUTE - 3000);
+});
+
+test('the low-time tick counts the last ten seconds down', () => {
+  assert.equal(lowTimeSecond(10_001), null);
+  assert.equal(lowTimeSecond(10_000), 10);
+  assert.equal(lowTimeSecond(9_001), 10);
+  assert.equal(lowTimeSecond(9_000), 9);
+  assert.equal(lowTimeSecond(1), 1);
+  assert.equal(lowTimeSecond(0), null);
 });

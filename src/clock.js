@@ -86,6 +86,12 @@ export class ChessClock {
   }
 }
 
+// In the last ten seconds, the whole seconds left (10 down to 1), for the
+// low-time tick; otherwise null.
+export function lowTimeSecond(ms) {
+  return ms > 0 && ms <= 10_000 ? Math.ceil(ms / 1000) : null;
+}
+
 // 3:05 for longer times; 0:09.4 with tenths for the last ten seconds.
 export function formatTime(ms) {
   if (ms >= 10_000) {

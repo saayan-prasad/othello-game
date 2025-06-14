@@ -1,7 +1,8 @@
 // Entry point: wires the game rules to the page.
 
 import { createGame, endOnTime, flipsFor, play } from './game.js';
-import { ChessClock } from './clock.js';
+import { ChessClock, lowTimeSecond } from './clock.js';
+import { playTick } from './sound.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { buildBoard, renderBoard, renderPlayers, renderStatus, renderClocks, renderResult, readTimeControl } from './ui.js';
 
@@ -19,6 +20,7 @@ let history; // earlier positions of this game, for undo
 let clock; // null in a timeless game
 let ticker; // redraws the running clock several times a second
 let resultTimer; // shows the result dialog shortly after the game ends
+let lastTick = null; // the player and second of the last low-time tick, so each second ticks once
 
 // Browsers can refuse access to storage (for example in some private modes).
 function browserStorage() {
@@ -85,6 +87,7 @@ function tick() {
   const flagged = clock.flagged();
   if (!flagged) {
     renderClocks(clock);
+    tickIfLowOnTime();
     return;
   }
   game = endOnTime(game, flagged);
@@ -92,6 +95,14 @@ function tick() {
   clearInterval(ticker);
   render();
   showResultSoon();
+}
+
+// In the last ten seconds, the running clock ticks once a second (if turned on in Settings).
+function tickIfLowOnTime() {
+  const second = clock.active && !clock.paused ? lowTimeSecond(clock.timeLeft(clock.active)) : null;
+  const key = second && `${clock.active} ${second}`;
+  if (key && key !== lastTick && settings.lowTimeSound) playTick();
+  lastTick = key;
 }
 
 function canUndo() {
