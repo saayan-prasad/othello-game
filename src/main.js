@@ -18,7 +18,7 @@ const undoButton = document.getElementById('undo');
 let game;
 let history; // earlier positions of this game, for undo
 let clock; // null in a timeless game
-let ticker; // redraws the running clock several times a second
+let ticker; // redraws the running clock 50 times a second
 let resultTimer; // shows the result dialog shortly after the game ends
 let lastTick = null; // the player and second of the last low-time tick, so each second ticks once
 
@@ -78,7 +78,9 @@ function newGame(timeControl) {
   game = createGame();
   history = [];
   clock = timeControl ? new ChessClock(timeControl) : null;
-  if (clock) ticker = setInterval(tick, 100); // no clock runs until each player has moved
+  // Redrawn every 20 ms so the tenths count down smoothly and a flag falls on
+  // time. (The clock itself measures to the millisecond.)
+  if (clock) ticker = setInterval(tick, 20); // no clock runs until each player has moved
   render();
 }
 
