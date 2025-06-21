@@ -37,18 +37,62 @@ export function renderBoard(game, { showLegalMoves = false } = {}) {
     const before = square.dataset.color ?? '';
     if (color !== before) {
       square.dataset.color = color;
-      square.replaceChildren();
-      if (color) {
-        const disc = document.createElement('span');
-        disc.className = `disc ${color}`;
-        if (game.lastMove) disc.classList.add(before ? 'flip' : 'place');
-        square.append(disc);
+      if (color && before) {
+        flipDisc(square.querySelector('.disc'), color, row - (lastRow ?? row), col - (lastCol ?? col));
+      } else {
+        square.replaceChildren();
+        if (color) {
+          const disc = makeDisc(color);
+          if (game.lastMove) disc.classList.add('place');
+          square.append(disc);
+        }
       }
     }
     square.classList.toggle('last', row === lastRow && col === lastCol);
     square.classList.toggle('hint', legal.has(`${row},${col}`));
     square.setAttribute('aria-label', `${squareName(row, col)} ${color || 'empty'}`);
   }
+}
+
+// A disc is drawn like a real one: a black face and a white face with a stack
+// of thin layers between them as its edge, so it shows its thickness while it
+// turns over. The white side is up when the whole coin is turned half a turn.
+const EDGE_LAYERS = 12;
+
+function makeDisc(color) {
+  const disc = document.createElement('span');
+  disc.className = `disc ${color}`;
+  const coin = document.createElement('span');
+  coin.className = 'coin';
+  for (let i = 0; i < EDGE_LAYERS; i++) {
+    const z = -1 + (2 * i) / (EDGE_LAYERS - 1); // from the white face (-1) to the black face (1)
+    const layer = document.createElement('span');
+    layer.className = `edge ${z > 0 ? 'edge-black' : 'edge-white'}`;
+    layer.style.setProperty('--z', z.toFixed(3));
+    coin.append(layer);
+  }
+  for (const side of ['black', 'white']) {
+    const face = document.createElement('span');
+    face.className = `face face-${side}`;
+    coin.append(face);
+  }
+  disc.append(coin);
+  return disc;
+}
+
+// Turns a disc over. It tips over away from the disc that captured it, like a
+// real one pushed over by a finger, and discs further away start a little later,
+// so a long line flips in a ripple. (dRow, dCol) is the way from that disc.
+function flipDisc(disc, color, dRow, dCol) {
+  const distance = Math.max(Math.abs(dRow), Math.abs(dCol));
+  const axisX = distance ? -Math.sign(dRow) : 0;
+  const axisY = distance ? Math.sign(dCol) : 1;
+  disc.classList.remove('black', 'white', 'flip', 'place');
+  void disc.offsetWidth; // restart the animation if this disc was flipping already
+  disc.style.setProperty('--axis-x', axisX);
+  disc.style.setProperty('--axis-y', axisX === 0 && axisY === 0 ? 1 : axisY);
+  disc.style.setProperty('--delay', `${Math.max(0, distance - 1) * 60}ms`);
+  disc.classList.add(color, 'flip');
 }
 
 // Disc counts, a highlight on the player to move, and a crown for the winner
