@@ -16,8 +16,9 @@ plays again. The game ends when neither player can move, and whoever has more di
 - The dot marks the last move played.
 - **Undo** takes back moves one at a time.
 - **New game** lets you pick a time control.
-- **Settings:** show the legal moves as dots, and tick once a second when the player to move has
-  10 seconds or less (both on at first). Settings are remembered by your browser.
+- **Settings:** show the legal moves as dots, play a sound when a disc is played, and tick once a
+  second when the player to move has 10 seconds or less (all on at first). Settings are remembered
+  by your browser.
 
 ## Time controls
 
@@ -57,7 +58,7 @@ node --test
 | `src/game.js` | The rules: legal moves, flipping, passing, game over, scoring. No page code. |
 | `src/clock.js` | The chess clock, with the one-hour limit. No page code. |
 | `src/ui.js` | Draws the board, players, clocks and status line. |
-| `src/sound.js` | The low-time tick, made with the Web Audio API. |
+| `src/sound.js` | The move sound and the low-time tick, made with the Web Audio API. |
 | `src/settings.js` | Saves the player's settings in the browser. No page code. |
 | `src/main.js` | Connects the rules and the clock to the page. |
 | `test/` | Tests for `game.js`, `clock.js` and `settings.js`. |

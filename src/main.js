@@ -2,7 +2,7 @@
 
 import { createGame, endOnTime, flipsFor, play } from './game.js';
 import { ChessClock, lowTimeSecond } from './clock.js';
-import { playTick } from './sound.js';
+import { playMove, playTick } from './sound.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { buildBoard, renderBoard, renderPlayers, renderStatus, renderClocks, renderResult, readTimeControl } from './ui.js';
 
@@ -42,6 +42,7 @@ function onSquareClick(row, col) {
   if (game.over || clock?.paused || flipsFor(game, row, col).length === 0) return;
   history.push(game);
   game = play(game, row, col);
+  if (settings.moveSound) playMove();
   if (clock) {
     if (game.over) clock.stop();
     else handClockTo(game.turn);

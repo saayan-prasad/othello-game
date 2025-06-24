@@ -6,6 +6,7 @@ const KEY = 'othello-settings';
 export const DEFAULT_SETTINGS = {
   showLegalMoves: true,
   lowTimeSound: true,
+  moveSound: true,
 };
 
 // Unknown keys and values of the wrong type are ignored, so an old or
